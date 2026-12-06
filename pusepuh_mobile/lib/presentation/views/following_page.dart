@@ -64,7 +64,7 @@ class FollowingPage extends StatelessWidget {
                     threadInfo: thread,
                     isDarkMode: isDarkMode,
                     onFollowChanged: (updatedThread, status) {
-                      homeC.toggleFollow(updatedThread);
+                      homeC.toggleFollow(Map<String, dynamic>.from(updatedThread));
                     },
                   ));
                 },

@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int             @id @default(autoincrement())
+  username      String          @unique
+  email         String          @unique
+  password      String
+  bio           String?         @default("")
+  portfolioLink String?         @default("")
+  avatarUrl     String?         @default("")
+  topics        String[]        @default([])
+  createdAt     DateTime        @default(now())
+
+  threads       Thread[]
+  posts         Post[]
+  comments      Comment[]
+  replies       CommentReply[]
+  follows       ThreadFollow[]
+  upvotes       PostUpvote[]
+  reposts       PostRepost[]
+  sentMessages  DirectMessage[] @relation("SentMessages")
+  recvMessages  DirectMessage[] @relation("ReceivedMessages")
+  notifications Notification[]
+}
+
+model Thread {
+  id          Int            @id @default(autoincrement())
+  name        String         @unique // contoh: "p/umamusume"
+  boardType   String         // "Gallery", "Asking", atau "Info"
+  description String
+  createdAt   DateTime       @default(now())
+
+  creatorId   Int
+  creator     User           @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  posts       Post[]
+  followers   ThreadFollow[]
+}
+
+model ThreadFollow {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  threadId  Int
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, threadId])
+}
+
+model Post {
+  id           Int          @id @default(autoincrement())
+  title        String
+  caption      String
+  mediaType    String       @default("Teks") // Teks, Gambar, Video, Lokasi
+  mediaUrl     String?      @default("")
+  locationLat  Float?
+  locationLng  Float?
+  locationName String?
+  createdAt    DateTime     @default(now())
+
+  userId       Int
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  threadId     Int
+  thread       Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  comments     Comment[]
+  upvotes      PostUpvote[]
+  reposts      PostRepost[]
+}
+
+model PostUpvote {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  postId Int
+
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+}
+
+model PostRepost {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  postId    Int
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+}
+
+model Comment {
+  id        Int            @id @default(autoincrement())
+  text      String
+  likes     Int            @default(0)
+  createdAt DateTime       @default(now())
+
+  userId    Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId    Int
+  post      Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  replies   CommentReply[]
+}
+
+model CommentReply {
+  id        Int      @id @default(autoincrement())
+  text      String
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  commentId Int
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+}
+
+model DirectMessage {
+  id         Int      @id @default(autoincrement())
+  text       String
+  createdAt  DateTime @default(now())
+
+  senderId   Int
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  receiverId Int
+  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

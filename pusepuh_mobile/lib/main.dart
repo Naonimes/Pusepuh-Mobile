@@ -1,10 +1,11 @@
 // lib/main.dart
 import 'package:flutter/material.dart';
-import 'package:get/get.dart'; // Import GetX
-import 'views/home_page.dart'; // Sesuaikan path
-import 'package:pusepuh_mobile/controllers/auth_controller.dart';
+import 'package:get/get.dart';
+import 'presentation/controllers/auth_controller.dart';
+import 'presentation/views/home_page.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   Get.put(AuthController(), permanent: true);
   runApp(const PusepuhApp());
 }
@@ -14,7 +15,6 @@ class PusepuhApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ubah MaterialApp menjadi GetMaterialApp
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'pusepuh',
@@ -23,7 +23,7 @@ class PusepuhApp extends StatelessWidget {
         primaryColor: Colors.blue,
         scaffoldBackgroundColor: Colors.white,
       ),
-      home: const HomePage(),
+      home: HomePage(),
     );
   }
 }
